@@ -1,6 +1,6 @@
 # Right of withdrawal
 
-**Last updated: 23 November 2026**
+**Last updated: 27 November 2026**
 
 <!-- Translation for information. The German version is legally binding. -->
 
@@ -77,6 +77,14 @@ right of withdrawal once the contract has been fully performed (§ 356(4) BGB).
 Independently of the right of withdrawal, you can cancel subscriptions at any
 time for the end of the current billing period – in the app under
 **Subscription** via the Stripe customer portal.
+
+## Purchases in the Android app (Google Play)
+
+Subscriptions you take out in the Android app via Google Play are paid through
+Google. You can declare your withdrawal to us as described above; the refund
+is then made via Google Play. You can also request a refund directly from
+Google Play. You cancel these subscriptions in Google Play under
+"Payments & subscriptions".
 
 ## Model withdrawal form
 

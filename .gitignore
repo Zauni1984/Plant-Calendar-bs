@@ -10,6 +10,8 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+# Service-account keys and other secret files for the server.
+deploy/secrets/
 *.local
 
 # --- Logs ---
@@ -57,3 +59,6 @@ coverage/
 # --- Private local data (never commit) ---
 desktop-ui/src-tauri/photos/
 .claude/settings.local.json
+
+# Packed marketing downloads (rebuilt from marketing/)
+marketing/*.zip

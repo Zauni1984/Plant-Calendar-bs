@@ -1,12 +1,13 @@
 # Datenschutzerklärung – Sowling
 
-**Stand: 23.11.2026**
+**Stand: 27.11.2026**
 
 <!-- Eine anwaltliche Prüfung vor dem Livegang wird empfohlen. -->
 
 Diese Datenschutzerklärung informiert Sie nach Art. 12–14 DSGVO darüber, welche
 personenbezogenen Daten wir verarbeiten, wenn Sie **Sowling** nutzen –
-als **Web-App** im Browser (auch installiert auf Smartphone oder Tablet) oder als
+als **Web-App** im Browser (auch installiert auf Smartphone oder Tablet), als
+**Android-App** aus dem Google Play Store (sie zeigt die Web-App an) oder als
 **Desktop-App** für Windows.
 
 ## 1. Verantwortlicher
@@ -30,6 +31,7 @@ Pflicht dazu besteht.
 | Push-Erinnerungen (Web-App) | Erinnerung an fällige Aufgaben | Art. 6 Abs. 1 lit. a DSGVO (Einwilligung) |
 | Gastmodus | Nutzung ohne Konto, nur im Browser | Art. 6 Abs. 1 lit. b DSGVO |
 | Abos und Einmalkauf (Stripe) | Zahlung, Abrechnung | Art. 6 Abs. 1 lit. b und lit. c DSGVO |
+| Abos über Google Play (Android-App) | Freischaltung des gekauften Tarifs | Art. 6 Abs. 1 lit. b DSGVO |
 | Desktop-Lizenzen | Freischaltung der Desktop-App | Art. 6 Abs. 1 lit. b DSGVO |
 | Mess- und Steuergeräte (nur Desktop) | Anzeige von Sensorwerten | Art. 6 Abs. 1 lit. a DSGVO (Einwilligung) |
 | Server-Protokolle, Missbrauchsschutz | IT-Sicherheit, Fehlersuche | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse) |
@@ -221,6 +223,23 @@ Tracking-Dienste** und lädt **keine Inhalte von Drittanbietern** – auch die
 Schriftarten liegen auf unserem eigenen Webspace. Links zur App
 (app.sowling.com) führen zu den in dieser Erklärung beschriebenen Funktionen.
 
+### 4.12 Android-App und Käufe über Google Play
+
+Die Android-App laden Sie aus dem Google Play Store; dabei verarbeitet Google
+Daten nach seinen eigenen Bedingungen und seiner Datenschutzerklärung
+(policies.google.com/privacy). Die App zeigt die Web-App app.sowling.com in
+einer sicheren Chrome-Ansicht an; für sie gelten die übrigen Abschnitte dieser
+Erklärung. Wir binden in die App keine Werbe- oder Analysedienste ein.
+
+Schließen Sie in der Android-App ein Abo ab, wickelt Google Play Zahlung und
+Verlängerung ab. Ihre Zahlungsdaten erhalten wir nicht. Von Google erhalten
+wir zum Kauf nur: Kauf-Token, Produkt (Tarif), Bestellnummer, Status,
+Laufzeitende und ob sich das Abo verlängert. Damit schalten wir den Tarif für
+Ihr Konto frei und halten ihn aktuell; Google informiert uns dazu über
+Verlängerungen, Kündigungen und Erstattungen (Art. 6 Abs. 1 lit. b DSGVO).
+Diese Kaufdaten löschen wir mit Ihrem Konto. Ein laufendes Google-Play-Abo
+endet dadurch nicht – kündigen Sie es bitte in Google Play.
+
 ## 5. Empfänger und Auftragsverarbeiter
 
 - **Hosting:** Hostinger International Ltd., 61 Lordou Vironos str., 6023 Larnaca, Zypern – Betrieb von Server und Datenbank im
@@ -233,6 +252,8 @@ Schriftarten liegen auf unserem eigenen Webspace. Links zur App
   mit USt-IdNr., zur Prüfung dieser Nummer.
 - **Stripe Payments Europe Ltd.** (Irland) – Zahlungsabwicklung; konzernintern
   auch Stripe Inc. (USA).
+- **Google Ireland Limited** (Irland) – Google Play: Vertrieb der Android-App
+  und Abwicklung von Käufen darin (4.12), in eigener Verantwortung.
 - **Open-Meteo** (Deutschland) – nur bei erteilter Einwilligung „Wetter“.
 - **Push-Dienst Ihres Browsers** (Google, Mozilla, Apple oder Microsoft) – nur
   bei eingeschalteten Push-Erinnerungen; erhält ausschließlich verschlüsselte
@@ -261,6 +282,7 @@ zertifiziert ist, sonst auf EU-Standardvertragsklauseln. Bei den Push-Diensten
 | Lösch-Vermerke für die Synchronisation | 180 Tage |
 | Verlauf der Tarifwechsel | die letzten 200 Einträge je Konto |
 | Desktop-Lizenzen | solange die Lizenz besteht (siehe 4.6) |
+| Kaufdaten von Google Play | bis Sie Ihr Konto löschen |
 | Eingelöste Gutscheine | bis Sie Ihr Konto löschen |
 | Gesendete E-Mails (Postausgang) | höchstens 12 Monate |
 | Abrechnungsunterlagen (bei Stripe) | gesetzliche Aufbewahrungsfristen, i. d. R. 10 Jahre |

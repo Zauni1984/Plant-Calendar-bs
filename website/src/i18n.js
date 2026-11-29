@@ -20,6 +20,7 @@ export const PAGES = {
   privacy: { de: "/datenschutz/", en: "/en/privacy/" },
   withdrawal: { de: "/widerruf/", en: "/en/withdrawal/" },
   terms: { de: "/agb/", en: "/en/terms/" },
+  deleteAccount: { de: "/konto-loeschen/", en: "/en/delete-account/" },
 };
 
 export const path = (key, lang) => PAGES[key][lang];
@@ -46,6 +47,7 @@ export const T = {
       privacy: "Datenschutz",
       withdrawal: "Widerrufsrecht",
       terms: "AGB",
+      deleteAccount: "Konto löschen",
       madeIn: "Entwickelt in Bayern.",
     },
     breadcrumbHome: "Start",
@@ -73,6 +75,7 @@ export const T = {
       privacy: "Privacy",
       withdrawal: "Right of withdrawal",
       terms: "Terms",
+      deleteAccount: "Delete account",
       madeIn: "Made in Bavaria, Germany.",
     },
     breadcrumbHome: "Home",

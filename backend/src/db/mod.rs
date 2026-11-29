@@ -17,6 +17,9 @@ pub struct AppState {
     pub mail: Option<std::sync::Arc<crate::services::mail::Mailer>>,
     /// None when LEXOFFICE_API_KEY is not set (no invoices are created).
     pub lexoffice: Option<std::sync::Arc<crate::services::lexoffice::Lexoffice>>,
+    /// None when no Google Play service account is configured (Android app
+    /// purchases are refused).
+    pub google_play: Option<std::sync::Arc<crate::services::google_play::GooglePlay>>,
 }
 
 impl AppState {
@@ -47,7 +50,11 @@ impl AppState {
         if lexoffice.is_none() {
             tracing::info!("LEXOFFICE_API_KEY not set: payments are recorded, invoices wait");
         }
-        Ok(Self { pg, jwt_secret, photos, push, license_key, mail, lexoffice })
+        let google_play = crate::services::google_play::GooglePlay::from_env()?;
+        if google_play.is_none() {
+            tracing::info!("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE not set: Google Play purchases are refused");
+        }
+        Ok(Self { pg, jwt_secret, photos, push, license_key, mail, lexoffice, google_play })
     }
 }
 

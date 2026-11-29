@@ -12,3 +12,4 @@ pub mod lexoffice;
 pub mod vies;
 pub mod totp;
 pub mod admin_cli;
+pub mod google_play;

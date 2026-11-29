@@ -408,6 +408,12 @@ export const webCommands = {
 
   // --- desktop app license (web account card) ---------------------------------
   web_desktop_license: async () => (hasSession() ? api("/licenses/me") : null),
+  // Google Play subscriptions (Android app).
+  play_status: async () => (hasSession() ? api("/play/status") : null),
+  play_verify: async ({ purchaseToken, productId }) => {
+    requireSession();
+    return api("/play/verify", { method: "POST", body: { purchase_token: purchaseToken, product_id: productId } });
+  },
   web_desktop_checkout: async ({ withdrawalConsent } = {}) => {
     requireSession();
     const r = await api("/licenses/checkout", { method: "POST", body: { withdrawal_consent: !!withdrawalConsent } });

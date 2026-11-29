@@ -1,13 +1,14 @@
 # Privacy Policy – Sowling
 
-**Last updated: 23 November 2026**
+**Last updated: 27 November 2026**
 
 <!-- The German version is authoritative; a legal review before launch is
      recommended. -->
 
 This policy explains, in line with Art. 12–14 GDPR, which personal data we
 process when you use **Sowling** – as a **web app** in your browser
-(also installed on a phone or tablet) or as a **desktop app** for Windows.
+(also installed on a phone or tablet), as an **Android app** from the Google
+Play Store (it shows the web app) or as a **desktop app** for Windows.
 In case of doubt, the German version applies.
 
 ## 1. Controller
@@ -31,6 +32,7 @@ No data protection officer is appointed, as there is no obligation to do so
 | Push reminders (web app) | Reminders of due tasks | Art. 6(1)(a) GDPR (consent) |
 | Guest mode | Use without an account, browser only | Art. 6(1)(b) GDPR |
 | Subscriptions and one-time purchase (Stripe) | Payment, invoicing | Art. 6(1)(b) and (c) GDPR |
+| Subscriptions via Google Play (Android app) | Unlocking the purchased plan | Art. 6(1)(b) GDPR |
 | Desktop licenses | Unlocking the desktop app | Art. 6(1)(b) GDPR |
 | Sensors and controllers (desktop only) | Showing sensor values | Art. 6(1)(a) GDPR (consent) |
 | Server logs, abuse protection | IT security, troubleshooting | Art. 6(1)(f) GDPR (legitimate interest) |
@@ -210,6 +212,23 @@ loads **no third-party content** – the fonts are served from our own web space
 too. Links to the app (app.sowling.com) lead to the features described in this
 policy.
 
+### 4.12 Android app and purchases via Google Play
+
+You download the Android app from the Google Play Store; Google processes data
+for this under its own terms and privacy policy (policies.google.com/privacy).
+The app shows the web app app.sowling.com in a secure Chrome view; the other
+sections of this policy apply to it. We do not include any advertising or
+analytics services in the app.
+
+If you subscribe in the Android app, Google Play handles payment and renewal.
+We do not receive your payment details. From Google we only receive for the
+purchase: purchase token, product (plan), order number, status, end of the
+term and whether the subscription renews. We use this to unlock the plan for
+your account and keep it up to date; Google notifies us of renewals,
+cancellations and refunds (Art. 6(1)(b) GDPR). We delete this purchase data
+with your account. This does not end a running Google Play subscription –
+please cancel it in Google Play.
+
 ## 5. Recipients and processors
 
 - **Hosting:** Hostinger International Ltd., 61 Lordou Vironos str., 6023 Larnaca, Cyprus – operating the server and database on our
@@ -222,6 +241,9 @@ policy.
   with a VAT ID, to check that number.
 - **Stripe Payments Europe Ltd.** (Ireland) – payment processing; within its
   group also Stripe Inc. (USA).
+- **Google Ireland Limited** (Ireland) – Google Play: distribution of the
+  Android app and processing purchases in it (4.12), as an independent
+  controller.
 - **Open-Meteo** (Germany) – only with your "weather" consent.
 - **Your browser's push service** (Google, Mozilla, Apple or Microsoft) – only
   with push reminders turned on; receives encrypted messages only.
@@ -248,6 +270,7 @@ Push services only receive encrypted content.
 | Deletion markers for synchronisation | 180 days |
 | History of plan changes | last 200 entries per account |
 | Desktop licenses | as long as the license exists (see 4.6) |
+| Google Play purchase data | until you delete your account |
 | Redeemed vouchers | until you delete your account |
 | Sent e-mails (sent folder) | at most 12 months |
 | Invoicing records (at Stripe) | statutory retention, usually 10 years |

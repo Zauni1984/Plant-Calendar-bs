@@ -13,6 +13,9 @@ ARG VITE_API_BASE_URL
 RUN test -n "$VITE_API_BASE_URL" || (echo "VITE_API_BASE_URL is required" && exit 1)
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
+# Android app (TWA): Digital Asset Links, see desktop-ui/scripts/write-assetlinks.mjs.
+ARG ANDROID_CERT_SHA256=""
+RUN ANDROID_CERT_SHA256="$ANDROID_CERT_SHA256" node scripts/write-assetlinks.mjs
 
 FROM caddy:2.10-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
