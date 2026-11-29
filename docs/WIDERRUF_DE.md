@@ -1,6 +1,6 @@
 # Widerrufsbelehrung
 
-**Stand: 23.11.2026**
+**Stand: 27.11.2026**
 
 <!-- Entwurf nach dem gesetzlichen Muster (Anlage 1 zu Art. 246a § 1 Abs. 2 EGBGB).
      Eine anwaltliche Prüfung vor dem Livegang wird empfohlen. -->
@@ -82,6 +82,14 @@ Sie Ihr Widerrufsrecht bei vollständiger Vertragserfüllung verlieren
 Unabhängig vom Widerrufsrecht können Sie Abos jederzeit zum Ende des laufenden
 Abrechnungszeitraums kündigen – in der App unter **Abo** über das
 Kundenportal von Stripe.
+
+## Käufe in der Android-App (Google Play)
+
+Abos, die Sie in der Android-App über Google Play abschließen, bezahlen Sie
+über Google. Den Widerruf können Sie uns gegenüber wie oben beschrieben
+erklären; die Rückzahlung erfolgt dann über Google Play. Sie können eine
+Erstattung auch direkt bei Google Play beantragen. Kündigen können Sie diese
+Abos in Google Play unter „Zahlungen und Abos“.
 
 ## Muster-Widerrufsformular
 

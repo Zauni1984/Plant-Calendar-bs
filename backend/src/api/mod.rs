@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod billing;
+pub mod google_play;
 pub mod guest_import;
 pub mod licenses;
 pub mod photos;
@@ -1579,6 +1580,7 @@ pub async fn export_me(
             "SELECT kind, plan, text_version, accepted_at FROM checkout_consents WHERE user_id = $1 ORDER BY accepted_at")
             .bind(session.user_id).fetch_all(&state.pg).await.unwrap_or_default()
             .into_iter().map(|(kind, plan, version, at)| serde_json::json!({ "kind": kind, "plan": plan, "text_version": version, "accepted_at": at })).collect::<Vec<_>>(),
+        "google_play_subscriptions": google_play::export(&state, session.user_id).await,
         "billing_profile": billing_export,
         "invoices": invoice_export,
     });

@@ -73,6 +73,7 @@ async fn main() -> anyhow::Result<()> {
     let push_state = state.clone();
     let voucher_state = state.clone();
     let invoice_state = state.clone();
+    let play_state = state.clone();
 
     // Rate limiter: 10 requests per 60 seconds per IP for auth endpoints
     let auth_rate_limiter = RateLimiter::new(10, 60);
@@ -115,6 +116,8 @@ async fn main() -> anyhow::Result<()> {
 
     let app = Router::new()
         .route("/health", get(api::health))
+        // Google Pub/Sub push (secret token in the URL, checked in the handler).
+        .route("/play/rtdn", post(api::google_play::rtdn))
         .route("/catalog", get(api::get_catalog))
         .merge(auth_routes)
         .merge(password_change_routes)
@@ -175,6 +178,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/licenses/desktop-access", post(api::licenses::desktop_access))
         .route("/licenses/me", get(api::licenses::my_license))
         .route("/licenses/checkout", post(api::licenses::checkout))
+        .route("/play/verify", post(api::google_play::verify))
+        .route("/play/status", get(api::google_play::status))
         .route("/logs", get(api::list_my_logs))
         .route("/plants/{id}/tasks", get(api::list_tasks_for_plant).post(api::create_task_for_plant))
         .route("/tasks/{id}", patch(api::update_task).delete(api::delete_task))
@@ -291,6 +296,21 @@ async fn main() -> anyhow::Result<()> {
                 Ok(0) => {}
                 Ok(n) => tracing::info!(accounts = n, "vouchers expired"),
                 Err(err) => tracing::warn!("voucher expiry failed: {err}"),
+            }
+        }
+    });
+
+    // Google Play: re-check subscriptions that are about to lapse (missed
+    // notifications) and retry acknowledgements.
+    tokio::spawn(async move {
+        let mut ticker = tokio::time::interval(std::time::Duration::from_secs(60 * 60));
+        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            ticker.tick().await;
+            match api::google_play::sweep(&play_state).await {
+                Ok(0) => {}
+                Ok(n) => tracing::info!(tokens = n, "Google Play subscriptions re-checked"),
+                Err(err) => tracing::warn!("Google Play sweep failed: {err}"),
             }
         }
     });

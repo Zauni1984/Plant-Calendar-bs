@@ -359,8 +359,8 @@ pub async fn set_stripe_plan(state: &AppState, user_id: Uuid, plan: Option<Subsc
     apply_effective_plan(state, user_id).await
 }
 
-/// users.plan = the better of the Stripe subscription and an unexpired
-/// voucher. Changes go through upsert_user_plan (photo retention clock) and
+/// users.plan = the best of the Stripe subscription, an unexpired voucher
+/// and an entitled Google Play subscription. Changes go through upsert_user_plan (photo retention clock) and
 /// enforce the plant limit on a downgrade.
 pub async fn apply_effective_plan(state: &AppState, user_id: Uuid) -> anyhow::Result<SubscriptionPlan> {
     let (current, stripe, voucher, until): (String, Option<String>, Option<String>, Option<DateTime<Utc>>) =
@@ -374,7 +374,15 @@ pub async fn apply_effective_plan(state: &AppState, user_id: Uuid) -> anyhow::Re
         (Some(p), Some(u)) if u > Utc::now() => parse_plan(p),
         _ => SubscriptionPlan::Free,
     };
-    let effective = if plan_rank(voucher) > plan_rank(stripe) { voucher } else { stripe };
+    // Google Play subscription (Android app): best entitled, unexpired token.
+    let google: Vec<String> = sqlx::query_scalar(
+        "SELECT plan FROM google_play_purchases WHERE user_id = $1 AND entitled AND NOT replaced AND (expiry_time IS NULL OR expiry_time > NOW())",
+    )
+    .bind(user_id)
+    .fetch_all(&state.pg)
+    .await?;
+    let google = google.iter().map(|p| parse_plan(p)).max_by_key(|p| plan_rank(*p)).unwrap_or(SubscriptionPlan::Free);
+    let effective = [stripe, voucher, google].into_iter().max_by_key(|p| plan_rank(*p)).unwrap_or(SubscriptionPlan::Free);
     let current = parse_plan(&current);
     if effective != current {
         upsert_user_plan(state, user_id, effective).await?;

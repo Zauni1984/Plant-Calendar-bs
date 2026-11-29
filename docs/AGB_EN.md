@@ -1,6 +1,6 @@
 # Terms and Conditions
 
-**Last updated: 23 November 2026**
+**Last updated: 27 November 2026**
 
 <!-- Translation for information. The German version is legally binding. -->
 
@@ -10,8 +10,9 @@
 ## 1. Scope and provider
 
 1.1 These terms apply to all contracts for the use of **Sowling** – the web app
-at app.sowling.com (also installed on a phone or tablet), the desktop app for
-Windows and the website sowling.com – between
+at app.sowling.com (also installed on a phone or tablet), the Android app from
+the Google Play Store, the desktop app for Windows and the website
+sowling.com – between
 
 BlockSocial UG (haftungsbeschränkt)  
 Kratzmühlstr. 14, 92339 Beilngries, Germany  
@@ -87,11 +88,21 @@ following dialog (see section 8) and are taken to the payment page of our
 payment provider Stripe, where you can check and correct your details.
 Clicking the order button makes a binding offer; the contract is concluded
 when payment succeeds and we unlock the plan or provide the licence key. We
-confirm the contract by e-mail.
+confirm the contract by e-mail. Purchases in the Android app are covered by
+section 4.4.
 
 4.3 The contract language is German; an English version of these terms is
 provided for information. We do not store the contract text separately; these
 terms can be viewed, saved and printed at any time at sowling.com/en/terms/.
+
+4.4 **Purchases in the Android app (Google Play):** In the Android app from the
+Google Play Store you subscribe through Google Play's billing system. You
+choose the plan in the app and confirm the purchase in Google Play's purchase
+dialog. Payment, renewal, receipt and refunds are handled by Google; the
+Google Play Terms of Service apply in addition. The contract for using the
+plan is concluded with us as soon as Google confirms the purchase and we
+unlock the plan for your Sowling account. The prices shown in Google Play
+apply. Sections 5.2 to 5.4 do not apply to these purchases.
 
 ## 5. Prices, payment, invoices
 
@@ -104,7 +115,8 @@ order. Payments are handled by **Stripe** with the payment methods offered
 there.
 
 5.3 You receive a PDF invoice by e-mail for every payment; it is also available
-in the app under "Plan".
+in the app under "Plan". For purchases via Google Play, Google provides the
+receipt (section 4.4).
 
 5.4 If a payment fails, Stripe may retry it. If it remains unpaid, we may reset
 the account to the Free plan after notice.
@@ -121,8 +133,10 @@ unless cancelled.
 
 6.2 You can cancel at any time for the end of the current billing month – in
 the app under **Plan** via the Stripe customer portal or in text form (e.g. by
-e-mail to service@sowling.com). We may cancel with one month's notice to the
-end of a month.
+e-mail to service@sowling.com). Subscriptions from the Android app are
+cancelled in Google Play ("Payments & subscriptions" → "Subscriptions") or via
+the link in the app under **Plan**; Google only stops charging you when you
+cancel there. We may cancel with one month's notice to the end of a month.
 
 6.3 When a paid subscription ends, your account returns to the Free plan. Your
 plants and entries are kept; if more plants are active than the limit allows,

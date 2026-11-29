@@ -1,6 +1,6 @@
 # Allgemeine Geschäftsbedingungen (AGB)
 
-**Stand: 23.11.2026**
+**Stand: 27.11.2026**
 
 <!-- Entwurf. Eine anwaltliche Prüfung vor dem Einsatz wird empfohlen. -->
 
@@ -8,7 +8,8 @@
 
 1.1 Diese AGB gelten für alle Verträge über die Nutzung von **Sowling** – der
 Web-App unter app.sowling.com (auch auf Smartphone oder Tablet installiert),
-der Desktop-App für Windows und der Webseite sowling.com – zwischen der
+der Android-App aus dem Google Play Store, der Desktop-App für Windows und der
+Webseite sowling.com – zwischen der
 
 BlockSocial UG (haftungsbeschränkt)  
 Kratzmühlstr. 14, 92339 Beilngries, Deutschland  
@@ -89,11 +90,22 @@ Zahlungsdienstleisters Stripe weitergeleitet. Dort kannst du deine Angaben
 prüfen und korrigieren. Mit dem Klick auf den Bestellknopf gibst du ein
 verbindliches Angebot ab; der Vertrag kommt zustande, wenn die Zahlung
 erfolgreich ist und wir den Tarif freischalten bzw. den Lizenzschlüssel
-bereitstellen. Wir bestätigen den Vertrag per E-Mail.
+bereitstellen. Wir bestätigen den Vertrag per E-Mail. Für Käufe in der
+Android-App gilt Ziffer 4.4.
 
 4.3 Vertragssprache ist Deutsch; eine englische Fassung dieser AGB dient der
 Information. Den Vertragstext speichern wir nicht gesondert; diese AGB kannst
 du jederzeit unter sowling.com/agb/ abrufen, speichern und ausdrucken.
+
+4.4 **Käufe in der Android-App (Google Play):** In der Android-App aus dem
+Google Play Store schließt du Abos über das Abrechnungssystem von Google Play
+ab. Du wählst den Tarif in der App und bestätigst den Kauf im Kaufdialog von
+Google Play. Zahlung, Verlängerung, Zahlungsbeleg und Erstattungen wickelt
+Google ab; ergänzend gelten die Nutzungsbedingungen von Google Play. Der
+Vertrag über die Nutzung des Tarifs kommt mit uns zustande, sobald Google den
+Kauf bestätigt und wir den Tarif für dein Sowling-Konto freischalten. Es
+gelten die in Google Play angezeigten Preise. Ziffern 5.2 bis 5.4 gelten für
+diese Käufe nicht.
 
 ## 5. Preise, Zahlung, Rechnungen
 
@@ -107,7 +119,8 @@ Bestellung. Die Zahlung wickelt **Stripe** ab; es gelten die dort angebotenen
 Zahlungsarten.
 
 5.3 Für jede Zahlung erhältst du eine Rechnung als PDF per E-Mail; sie ist
-auch in der App unter „Abo“ abrufbar.
+auch in der App unter „Abo“ abrufbar. Bei Käufen über Google Play erhältst du
+den Beleg von Google (Ziffer 4.4).
 
 5.4 Schlägt eine Zahlung fehl, kann Stripe sie erneut versuchen. Bleibt sie
 aus, dürfen wir das Konto nach Hinweis auf den Tarif Free zurücksetzen.
@@ -124,8 +137,11 @@ weiteren Monat, wenn sie nicht gekündigt werden.
 
 6.2 Du kannst jederzeit zum Ende des laufenden Abrechnungsmonats kündigen –
 in der App unter **Abo** über das Kundenportal von Stripe oder in Textform
-(z. B. per E-Mail an service@sowling.com). Wir können mit einer Frist von
-einem Monat zum Monatsende kündigen.
+(z. B. per E-Mail an service@sowling.com). Abos aus der Android-App
+kündigst du in Google Play („Zahlungen und Abos“ → „Abos“) oder über den
+Link in der App unter **Abo**; die Abbuchung durch Google endet nur mit einer
+Kündigung dort. Wir können mit einer Frist von einem Monat zum Monatsende
+kündigen.
 
 6.3 Nach dem Ende eines bezahlten Abos fällt dein Konto auf den Tarif Free
 zurück. Deine Pflanzen und Einträge bleiben erhalten; liegen mehr aktive

@@ -8,8 +8,13 @@ import { invoke, convertFileSrc, openDialog as tauriOpenDialog, saveDialog as ta
 // ten put ~660 KB of JSON into startup, of which a visitor needs one.
 import { FERTILIZERS, FEED_UNITS } from './fertilizers.js';
 import { LABEL_FORMATS, labelSheet, printLabels, defaultTraceCode } from './labels.js';
+import { isAndroidApp, playService, playPrices, playPurchases, purchasePlan, playManageUrl, PLAY_PRODUCTS } from './play-billing.js';
 import localeDe from './locales/de.json';
 const LOCALE_LOADERS = import.meta.glob(['./locales/*.json', '!./locales/de.json'], { import: 'default' });
+// Developer-only controls (webhook simulation, MVP notes): dev server only.
+const DEV_TOOLS = Boolean(import.meta.env?.DEV);
+// Running inside the Android app from the Play Store (see play-billing.js).
+const ANDROID_APP = !IS_TAURI && isAndroidApp();
 
 // ── Theme system: restore saved theme before first paint ──
 const THEMES = [
@@ -2005,6 +2010,7 @@ function showDeleteConfirmation() {
   area.innerHTML = `
     <div style="margin-top:8px;">
       <div class="settings-info" style="color:${TC.danger};">${t('delete.prompt')}</div>
+      ${ANDROID_APP && (activePlaySubscription() || playState.purchases.length) ? `<div class="settings-info" style="margin-top:6px;">${escapeHtml(t('play.deleteHint'))} <a href="${escapeHtml(playManageUrl(activePlaySubscription()?.product_id))}" target="_blank" rel="noopener">${escapeHtml(t('play.manage'))}</a></div>` : ''}
       <input id="deleteConfirmInput" class="delete-confirm-input" placeholder="${t('delete.placeholder')}" autocomplete="off" />
       <div class="settings-actions" style="margin-top:10px;">
         <button type="button" class="btn btn--danger btn--sm" id="deleteAccountConfirmBtn" disabled>${t('delete.confirmBtn')}</button>
@@ -2379,7 +2385,9 @@ function renderLocationsView() {
     html += locations.map(loc => {
       const assignedPlants = plants.filter(p => p.location_id === loc.location_id);
       // "growzelt" is the former id of "tent" (older data).
-      const typeBadge = getLocationTypeLabels()[loc.location_type === 'growzelt' ? 'tent' : loc.location_type] || escapeHtml(loc.location_type);
+      // English and older keys stored by imports or earlier versions.
+      const typeKey = { growzelt: 'tent', balcony: 'balkon', greenhouse: 'gewaechshaus' }[loc.location_type] || loc.location_type;
+      const typeBadge = getLocationTypeLabels()[typeKey] || escapeHtml(loc.location_type);
       return `<div class="view-card" style="margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
@@ -3087,9 +3095,9 @@ function renderCheckoutStateCard() {
   const bg = checkoutState.status === "ready" ? "rgba(159,215,255,0.08)" : checkoutState.status === "error" ? "rgba(255,120,120,0.10)" : "rgba(255,255,255,0.03)";
   const updated = checkoutState.updatedAt ? ` · ${formatDate(checkoutState.updatedAt)}` : "";
   const action = checkoutState.checkoutUrl
-    ? `<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><a href="${checkoutState.checkoutUrl}" target="_blank" rel="noreferrer" style="color:#9fd7ff; text-decoration:none; font-weight:600;">${t('billing.openCheckout')}</a><button type="button" data-checkout-webhook-plan="${checkoutState.plan || ''}" style="padding:6px 10px;">${t('billing.simulateWebhook')}</button></div>`
+    ? `<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;"><a href="${checkoutState.checkoutUrl}" target="_blank" rel="noreferrer" style="color:#9fd7ff; text-decoration:none; font-weight:600;">${t('billing.openCheckout')}</a>${DEV_TOOLS ? `<button type="button" data-checkout-webhook-plan="${checkoutState.plan || ''}" style="padding:6px 10px;">${t('billing.simulateWebhook')}</button>` : ''}</div>`
     : checkoutState.plan
-      ? `<div style="margin-top:8px; font-size:12px; color:${TC.textMuted};">${t('billing.checkoutPrepared')}</div><div style="margin-top:8px;"><button type="button" data-checkout-webhook-plan="${checkoutState.plan || ''}" style="padding:6px 10px;">${t('billing.simulateWebhook')}</button></div>`
+      ? `<div style="margin-top:8px; font-size:12px; color:${TC.textMuted};">${t('billing.checkoutPrepared')}</div>${DEV_TOOLS ? `<div style="margin-top:8px;"><button type="button" data-checkout-webhook-plan="${checkoutState.plan || ''}" style="padding:6px 10px;">${t('billing.simulateWebhook')}</button></div>` : ''}`
       : '';
   return `
     <div style="margin:12px 0; padding:12px; border-radius:12px; border:1px solid ${border}; background:${bg}; color:${tone}; font-size:12px; line-height:1.5;">
@@ -3581,6 +3589,107 @@ function planPreviewFor(targetPlan) {
   };
 }
 
+// --- Google Play (Android app) ----------------------------------------------
+// Inside the Play Store app subscriptions must use Play Billing: Stripe
+// checkout, invoices and the desktop licence purchase are hidden there.
+let playState = { available: false, prices: {}, purchases: [], status: null, busy: false };
+const playNotice = (msg) => { try { window.alert(msg); } catch (_) { logOut(msg); } };
+
+function activePlaySubscription() {
+  return (playState.status?.subscriptions || []).find((s) => s.entitled) || null;
+}
+
+async function loadPlayState({ restore = true } = {}) {
+  if (!ANDROID_APP) return;
+  const service = await playService();
+  playState.available = Boolean(service);
+  if (service) {
+    const [prices, purchases] = await Promise.all([playPrices(), playPurchases()]);
+    playState.prices = prices;
+    playState.purchases = purchases.filter((p) => Object.values(PLAY_PRODUCTS).includes(p.itemId));
+  }
+  if (webSignedIn) {
+    try { playState.status = await invoke('play_status'); } catch (_) { playState.status = null; }
+    // Purchases Play still lists but the server has not seen (verification
+    // lost, reinstall, new device): verify them now.
+    if (restore && playState.status?.configured) {
+      const known = new Set((playState.status.subscriptions || []).filter((s) => s.entitled).map((s) => s.product_id));
+      let restored = false;
+      for (const p of playState.purchases) {
+        if (known.has(p.itemId)) continue;
+        try {
+          await invoke('play_verify', { purchaseToken: p.purchaseToken, productId: p.itemId });
+          restored = true;
+        } catch (err) {
+          logOut(`Play restore: ${err}`);
+        }
+      }
+      if (restored) {
+        try { playState.status = await invoke('play_status'); } catch (_) {}
+        await refreshAll({ autoReminderReason: 'plan_change' });
+        return;
+      }
+    }
+  }
+  renderSubscriptionPanel();
+}
+
+async function handlePlayPlanAction(plan) {
+  if (playState.busy) return;
+  const active = activePlaySubscription();
+  if (plan === 'free') {
+    if (active) window.open(playManageUrl(active.product_id), '_blank', 'noopener');
+    else playNotice(t('play.freeHint'));
+    return;
+  }
+  if (!playState.available) { playNotice(t('play.unavailable')); return; }
+  if (playState.status && !playState.status.configured) { playNotice(t('play.notConfigured')); return; }
+  // A running web (Stripe) subscription would be billed twice.
+  if (playState.status?.stripe_plan) { playNotice(t('play.webSubscriptionActive')); return; }
+  const current = playState.purchases.find((p) => p.itemId === active?.product_id) || playState.purchases[0] || null;
+  playState.busy = true;
+  showLoading(t('play.opening'));
+  try {
+    const result = await purchasePlan(plan, {
+      current,
+      verify: (purchaseToken, productId) => invoke('play_verify', { purchaseToken, productId }),
+    });
+    if (result) {
+      hideLoading();
+      playNotice(t('play.success', planLabel(result.plan || plan)));
+      await refreshAll({ autoReminderReason: 'plan_change' });
+      await loadPlayState({ restore: false });
+    }
+  } catch (err) {
+    logOut(`Play purchase: ${err}`);
+    hideLoading();
+    playNotice(t('play.failed', String(err?.message || err)));
+  } finally {
+    playState.busy = false;
+    hideLoading();
+  }
+}
+
+function renderPlayCard() {
+  const active = activePlaySubscription();
+  const lines = [];
+  if (active) {
+    const until = active.expiry_time ? new Date(active.expiry_time).toLocaleDateString(localeTag()) : '';
+    lines.push(`<div style="font-size:13px;color:${TC.text};">${escapeHtml(active.auto_renewing ? t('play.renews', until) : t('play.endsOn', until))}</div>`);
+    lines.push(`<a class="btn btn--sm btn--ghost" style="margin-top:8px;display:inline-block;" href="${escapeHtml(playManageUrl(active.product_id))}" target="_blank" rel="noopener">${escapeHtml(t('play.manage'))}</a>`);
+  } else if (playState.status?.stripe_plan) {
+    lines.push(`<div style="font-size:13px;color:${TC.textMuted};">${escapeHtml(t('play.webSubscriptionActive'))}</div>`);
+  } else {
+    lines.push(`<div style="font-size:12px;color:${TC.textMuted};">${escapeHtml(t('play.intro'))}</div>`);
+  }
+  if (!playState.available) lines.push(`<div style="margin-top:6px;font-size:12px;color:#ffcf7b;">${escapeHtml(t('play.unavailable'))}</div>`);
+  return `<div style="margin:12px 0; padding:12px; border-radius:12px; border:1px solid rgba(${TC.accentRgb},0.14); background:${TC.surface};">
+    <strong style="color:${TC.text};">${escapeHtml(t('play.title'))}</strong>
+    <div style="margin-top:6px;">${lines.join('')}</div>
+    <div style="margin-top:8px;font-size:11px;color:${TC.textMuted};">${escapeHtml(t('play.terms'))}</div>
+  </div>`;
+}
+
 function renderSubscriptionPanel() {
   if (!subscriptionPanel) return;
   const sessionHint = currentPlanSource === "account"
@@ -3589,7 +3698,12 @@ function renderSubscriptionPanel() {
   const cards = getPlanConfig().map((plan) => {
     const active = normalizePlan(plan.key) === currentPlan;
     const buttonDisabled = currentPlanSource !== "account" || active;
-    const buttonLabel = active ? t('billing.activeBadge') : currentPlanSource !== "account" ? t('billing.loginNeeded') : t('billing.prepareCheckout', plan.title);
+    // Android app: "Free" only means "cancel the Play subscription".
+    const hideButton = ANDROID_APP && plan.key === 'free' && !active && !activePlaySubscription();
+    const buttonLabel = active ? t('billing.activeBadge') : currentPlanSource !== "account" ? t('billing.loginNeeded')
+      : ANDROID_APP ? (plan.key === 'free' ? t('play.cancelInPlay') : t('play.subscribe', plan.title))
+      : t('billing.prepareCheckout', plan.title);
+    const price = ANDROID_APP && playState.prices[plan.key] ? t('play.pricePerMonth', playState.prices[plan.key].price) : plan.price;
     const border = active ? `1px solid ${plan.accent}` : '1px solid rgba(255,255,255,0.08)';
     const glow = active ? `0 0 0 1px ${plan.accent} inset, 0 0 18px rgba(${TC.accentRgb},0.08)` : 'none';
     const preview = !active ? planPreviewFor(plan.key) : null;
@@ -3599,7 +3713,7 @@ function renderSubscriptionPanel() {
           <strong style="font-size:16px; color:${active ? plan.accent : TC.text};">${plan.title}</strong>
           <span style="font-size:12px; padding:4px 8px; border-radius:999px; background:${active ? `rgba(${TC.accentRgb},0.12)` : 'rgba(255,255,255,0.06)'}; color:${active ? plan.accent : '#9fb8ad'};">${active ? t('billing.activeBadge') : t('billing.planBadge')}</span>
         </div>
-        <div style="margin-top:8px; font-size:14px; color:${TC.text};">${plan.price}</div>
+        <div style="margin-top:8px; font-size:14px; color:${TC.text};">${price}</div>
         <div style="margin-top:6px; font-size:13px; color:#9fb8ad;">${plan.limitText}</div>
         <div style="margin-top:8px; font-size:12px; color:${TC.textMuted}; line-height:1.5;">${plan.detail}</div>
         ${preview ? `<div style="margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid ${preview.border}; background:${preview.bg}; color:${preview.tone}; font-size:12px; line-height:1.5;">
@@ -3607,8 +3721,8 @@ function renderSubscriptionPanel() {
           <div>${preview.summary}</div>
           <div style="margin-top:6px; color:#9fe0c1;">${preview.cleanupHint}</div>
         </div>` : ''}
-        <button ${buttonDisabled ? 'disabled' : ''} data-plan-action="${plan.key}" style="margin-top:12px; width:100%; opacity:${buttonDisabled ? '0.6' : '1'};">${buttonLabel}</button>
-        ${!active && currentPlanSource === "account" ? `<div style="margin-top:6px; font-size:11px; color:${TC.textMuted};">${t('billing.mvpNote')}</div>` : ''}
+        ${hideButton ? '' : `<button ${buttonDisabled ? 'disabled' : ''} data-plan-action="${plan.key}" style="margin-top:12px; width:100%; opacity:${buttonDisabled ? '0.6' : '1'};">${buttonLabel}</button>`}
+        ${DEV_TOOLS && !active && currentPlanSource === "account" ? `<div style="margin-top:6px; font-size:11px; color:${TC.textMuted};">${t('billing.mvpNote')}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -3618,14 +3732,15 @@ function renderSubscriptionPanel() {
     <div style="margin-bottom:12px; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03); color:#9fb8ad; font-size:12px; line-height:1.5;">
       ${t('billing.planSwitchRule')}
     </div>
-    <div style="margin-bottom:12px; padding:10px 12px; border-radius:12px; border:1px solid rgba(${TC.accentRgb},0.10); background:${TC.surface}; color:${TC.textMuted}; font-size:12px; line-height:1.6;">
+    ${DEV_TOOLS ? `<div style="margin-bottom:12px; padding:10px 12px; border-radius:12px; border:1px solid rgba(${TC.accentRgb},0.10); background:${TC.surface}; color:${TC.textMuted}; font-size:12px; line-height:1.6;">
       ${t('billing.mvpStatus')}
-    </div>
+    </div>` : ''}
     ${renderUnifiedSubscriptionStatusCard()}
+    ${ANDROID_APP && currentPlanSource === "account" ? renderPlayCard() : ''}
     ${renderVoucherCard()}
-    ${renderBillingCard()}
-    ${renderInvoicesCard()}
-    ${renderCheckoutStateCard()}
+    ${ANDROID_APP ? '' : renderBillingCard()}
+    ${ANDROID_APP ? '' : renderInvoicesCard()}
+    ${ANDROID_APP ? '' : renderCheckoutStateCard()}
     ${renderCheckoutHistoryCard()}
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:12px;">${cards}</div>
   `;
@@ -9544,6 +9659,7 @@ subscriptionPanel?.addEventListener("click", async (event) => {
 
   const plan = event.target?.dataset?.planAction;
   if (!plan) return;
+  if (ANDROID_APP) { await handlePlayPlanAction(plan); return; }
   if (plan !== 'free' && plan !== 'basic' && !hasConsent('billing_stripe')) {
     notifyConsentMissing('billing_stripe', 'consent.missingBillingToast');
     return;
@@ -9676,6 +9792,7 @@ startupSession
     if (!IS_TAURI) maybeJumpToDesktopCard();
     showPendingVoucher();
     showPendingPlant();
+    loadPlayState().catch(() => {});
   }).catch((err) => {
   const statusEl = document.getElementById('status');
   if (statusEl) statusEl.textContent = t('app.initError', err);
@@ -9866,7 +9983,7 @@ let deferredInstallPrompt = null;
 const INSTALL_BANNER_DISMISSED_KEY = 'pc_install_banner_dismissed';
 
 function isStandaloneApp() {
-  return window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  return ANDROID_APP || window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 
 function isIosSafari() {
@@ -10031,6 +10148,7 @@ async function afterSignIn() {
   await refreshAll({ autoReminderReason: 'auth_change' });
   showPendingVoucher();
   showPendingPlant();
+  loadPlayState().catch(() => {});
   hideAppBanner('guestBanner');
   if (IS_TAURI) {
     if (licenseGateOpen) await unlockWithAccount();
@@ -10232,7 +10350,7 @@ async function renderDesktopAppCard() {
     `<li>${escapeHtml(d.device_name || t('desktopApp.unnamedDevice'))} · ${escapeHtml(t('desktopApp.lastSeen', new Date(d.last_seen_at).toLocaleDateString(localeTag())))}</li>`).join('');
   const buttons = [];
   if (info.download_url) buttons.push(`<a class="btn btn--primary btn--sm" href="${escapeHtml(info.download_url)}" rel="noopener">${escapeHtml(t('desktopApp.download'))}</a>`);
-  if (!info.access && info.purchase_available) buttons.push(`<button type="button" id="desktopBuyBtn" class="btn btn--primary btn--sm">${escapeHtml(t('desktopApp.buy'))}</button>`);
+  if (!info.access && info.purchase_available && !ANDROID_APP) buttons.push(`<button type="button" id="desktopBuyBtn" class="btn btn--primary btn--sm">${escapeHtml(t('desktopApp.buy'))}</button>`);
   if (!info.access) buttons.push(`<button type="button" id="desktopPlansBtn" class="btn btn--sm btn--ghost">${escapeHtml(t('desktopApp.seePlans'))}</button>`);
   const keyBlock = info.license_key ? `
     <div class="form-label" style="margin-top:4px;">${escapeHtml(t('desktopApp.yourKey'))}</div>

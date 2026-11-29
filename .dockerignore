@@ -6,6 +6,7 @@ desktop-ui/node_modules
 desktop-ui/dist
 desktop-ui/src-tauri
 deploy/.env
+deploy/secrets
 deploy/backups
 **/*.log
 .claude

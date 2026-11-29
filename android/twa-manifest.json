@@ -1,0 +1,47 @@
+{
+  "packageId": "com.sowling.app",
+  "host": "app.sowling.com",
+  "name": "Sowling – Pflanzenkalender",
+  "launcherName": "Sowling",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#091310",
+  "themeColorDark": "#091310",
+  "navigationColor": "#091310",
+  "navigationColorDark": "#091310",
+  "navigationDividerColor": "#091310",
+  "navigationDividerColorDark": "#091310",
+  "backgroundColor": "#091310",
+  "enableNotifications": true,
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://app.sowling.com/icons/icon-512.png",
+  "maskableIconUrl": "https://app.sowling.com/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "sowling"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://app.sowling.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://app.sowling.com/",
+  "minSdkVersion": 21,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

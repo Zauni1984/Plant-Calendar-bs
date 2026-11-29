@@ -41,6 +41,7 @@ pub const MIGRATIONS: &[(&str, &str)] = &[
     ("033_postgres_user_2fa", include_str!("../../../migrations/033_postgres_user_2fa.sql")),
     ("034_postgres_task_feeds", include_str!("../../../migrations/034_postgres_task_feeds.sql")),
     ("035_postgres_checkout_consents", include_str!("../../../migrations/035_postgres_checkout_consents.sql")),
+    ("036_postgres_google_play", include_str!("../../../migrations/036_postgres_google_play.sql")),
 ];
 
 /// Arbitrary but fixed key for the advisory lock that serialises migration
